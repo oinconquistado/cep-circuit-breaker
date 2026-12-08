@@ -43,6 +43,10 @@
   --color-accent-ink: #1e40af;
   --color-accent-soft: #e8eefc;
   --color-accent-line: #9db2ee;
+  --color-on-accent: #ffffff;
+  --color-link: #2550d0;
+  --color-link-hover: #1a3ba0;
+  --color-knob: #ffffff;
 
   --color-ok: #166534;
   --color-ok-strong: #15803d;
@@ -201,6 +205,89 @@
   }
 }
 
+/*
+ * Tema escuro (decisão de 2026-12-08, paleta do artefato de design "Main-Escuro").
+ * Só redefine os tokens: nenhum componente usa `dark:` para cor. O atributo
+ * `data-theme` no <html> é aplicado antes da pintura por um script em app/layout.tsx.
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-canvas: #0f0f0e;
+    --color-surface: #191917;
+    --color-sunken: #20201d;
+    --color-footer: #1c1c1a;
+    --color-track: #2a2a26;
+    --color-divider: #24241f;
+    --color-chip: #2a2a26;
+    --color-line: #2c2c28;
+    --color-line-strong: #3a3a35;
+    --color-field: #46463f;
+    --color-off: #4c4c46;
+
+    --color-ink: #edede7;
+    --color-ink-2: #cfcfc7;
+    --color-ink-3: #bdbdb4;
+    --color-muted: #9c9c93;
+    --color-faint: #7e7e76;
+
+    --color-accent: #3f66e0;
+    --color-accent-strong: #5277e8;
+    --color-accent-ink: #afc2ff;
+    --color-accent-soft: #1d2848;
+    --color-accent-line: #3f5398;
+    --color-on-accent: #ffffff;
+    --color-link: #93abff;
+    --color-link-hover: #bacbff;
+    --color-knob: #f4f4f0;
+
+    --color-ok: #86dba3;
+    --color-ok-strong: #22a355;
+    --color-ok-dot: #34d06f;
+    --color-ok-soft: #14281b;
+    --color-ok-line: #25472f;
+    --color-ok-card: #13231a;
+    --color-ok-card-line: #25472f;
+    --color-ok-ink: #a3ccb0;
+
+    --color-bad: #f6a7a7;
+    --color-bad-strong: #e05252;
+    --color-bad-soft: #3a1818;
+    --color-bad-line: #5c2727;
+
+    --color-warn: #f2b874;
+    --color-warn-ink: #f6d6ad;
+    --color-warn-soft: #33240f;
+    --color-warn-line: #5a4019;
+
+    --color-scrim: rgb(0 0 0 / 0.62);
+
+    --color-opencep: #a78bfa;
+    --color-viacep: #4cc3f5;
+    --color-brasilapi: #f47ab4;
+
+    --shadow-modal: 0 24px 64px rgb(0 0 0 / 0.6), 0 0 0 1px #2c2c28;
+  }
+
+  /*
+   * Troca de tema suave: o fundo de todo elemento transita em 0,3 s. Fica na camada
+   * base para que os utilitários `transition-*` de cada componente continuem valendo.
+   */
+  *,
+  *::before,
+  *::after {
+    transition: background 0.3s ease-in-out;
+  }
+}
+
+/* Usado só para mostrar o ícone certo (sol ou lua) no botão de tema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Colunas do layout de app: provedores | centro | métricas. */
 @utility grid-app {
   grid-template-columns: 18.75rem minmax(0, 1fr) 17.5rem;
@@ -208,7 +295,7 @@
 
 /* Abrir e fechar modais com transição: visibility acompanha a opacidade. */
 @utility transition-overlay {
-  transition-property: opacity, visibility, transform;
+  transition-property: opacity, visibility, transform, background-color;
   transition-duration: 220ms;
   transition-timing-function: var(--ease-snappy);
 }

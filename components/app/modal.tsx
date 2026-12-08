@@ -130,7 +130,7 @@ export function SideNav<T extends string>({
             >
               {tiles ? (
                 <span
-                  className={`flex size-7.5 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${active ? "bg-accent text-surface" : "bg-track text-ink-3"}`}
+                  className={`flex size-7.5 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${active ? "bg-accent text-on-accent" : "bg-track text-ink-3"}`}
                 >
                   <Icon as={item.icon} />
                 </span>

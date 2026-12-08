@@ -29,6 +29,7 @@ import { ProviderModal } from "@/components/app/provider-modal";
 import { ResilienceModal } from "@/components/app/resilience-modal";
 import { ResultPanel } from "@/components/app/result-panel";
 import { SearchPanel } from "@/components/app/search-panel";
+import { ThemeToggle } from "@/components/app/theme-toggle";
 import { Button, Chip } from "@/components/app/ui";
 import { useCepClient, useNow } from "@/components/app/use-cep-client";
 import { Icon } from "@/components/icon";
@@ -152,11 +153,12 @@ export function CepApp({ repoUrl, help, about }: Props) {
               </span>
             </Chip>
           </Button>
+          <ThemeToggle />
           <a
             href={repoUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-body font-medium text-accent no-underline transition-colors hover:bg-accent-soft hover:text-accent-strong"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-body font-medium text-link no-underline transition-colors hover:bg-accent-soft hover:text-link-hover"
           >
             <Icon as={IconBrandGithub} size="sm" />
             Código no GitHub

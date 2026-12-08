@@ -155,7 +155,7 @@ export function SearchPanel({
 
       {running && (
         <div className="flex animate-fade-up flex-col gap-1" aria-live="polite">
-          <p className="m-0 flex items-center gap-2 text-xs text-accent">
+          <p className="m-0 flex items-center gap-2 text-xs text-link">
             <Icon as={IconLoader2} size="sm" className="animate-spin" />
             {traffic.mode === "burst"
               ? `Rajada: ${traffic.sent} de ${traffic.max} buscas`

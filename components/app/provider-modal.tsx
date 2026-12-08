@@ -75,7 +75,7 @@ export function ProviderModal({
           href={provider.docsUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-accent hover:underline"
+          className="inline-flex items-center gap-1 text-xs text-link hover:text-link-hover hover:underline"
         >
           documentação
           <Icon as={IconExternalLink} size="sm" />

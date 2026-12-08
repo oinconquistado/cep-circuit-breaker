@@ -132,7 +132,7 @@ export function Switch({
     >
       <span
         aria-hidden="true"
-        className={`absolute top-0.5 size-4.5 rounded-full bg-surface shadow-knob transition-transform duration-200 ease-snappy ${checked ? "translate-x-4.5" : "translate-x-0.5"}`}
+        className={`absolute top-0.5 size-4.5 rounded-full bg-knob shadow-knob transition-transform duration-200 ease-snappy ${checked ? "translate-x-4.5" : "translate-x-0.5"}`}
       />
     </button>
   );
@@ -162,7 +162,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const BUTTON_VARIANT = {
   primary:
-    "border-transparent bg-accent text-surface font-semibold hover:bg-accent-strong",
+    "border-transparent bg-accent text-on-accent font-semibold hover:bg-accent-strong",
   secondary:
     "border-line-strong bg-surface text-ink font-medium hover:bg-sunken",
   ghost: "border-transparent bg-canvas text-ink hover:bg-track",
