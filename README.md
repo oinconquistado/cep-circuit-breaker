@@ -43,6 +43,7 @@ pnpm verify   # biome ci + vitest + next build + tsc
 | `lib/http/fetch-json.ts` | Único ponto de saída para a rede: timeout, classificação do erro e simulação de falhas |
 | `lib/validation/cep.ts` | Schemas Zod das respostas brutas e do contrato `Address` |
 | `lib/errors/catalog.ts` | Códigos de erro e as frases para o usuário |
-| `components/simulator/` | A ilha cliente: a página em volta é estática |
+| `components/app/` | A ilha cliente: o app em tela cheia e os modais |
+| `components/content/` | Textos dos modais, renderizados no servidor |
 
 As decisões de arquitetura estão em [`AGENTS.md`](./AGENTS.md).

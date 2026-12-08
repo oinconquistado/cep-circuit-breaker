@@ -15,8 +15,9 @@ export function useCepClient() {
 }
 
 /**
- * Relógio para contagens regressivas. Começa em null (servidor e primeira pintura iguais)
- * e só passa a valer depois de montar. Também avança o circuito open → half_open.
+ * Relógio para contagens regressivas e para saber quais linhas do log são novas.
+ * Começa em null (servidor e primeira pintura iguais) e só passa a valer depois de
+ * montar. Também avança o circuito open → half_open.
  */
 export function useNow(client: CepClient, intervalMs = 250) {
   const [now, setNow] = useState<number | null>(null);
@@ -29,4 +30,10 @@ export function useNow(client: CepClient, intervalMs = 250) {
     return () => clearInterval(id);
   }, [client, intervalMs]);
   return now;
+}
+
+/** Uma linha só anima a entrada se nasceu há pouco: trocar de aba não faz tudo piscar. */
+export const FRESH_MS = 1_200;
+export function isFresh(atMs: number, now: number | null) {
+  return now !== null && now - atMs < FRESH_MS;
 }
