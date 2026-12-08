@@ -1,8 +1,8 @@
-# Circuit Breaker de CEP
+# CEP Circuit Breaker
 
 **Demo:** https://cep-circuit-breaker.vercel.app
 
-Este simulador mostra, de forma interativa, como um app lida com serviços externos instáveis. Ele consulta três APIs públicas de CEP: [OpenCEP](https://opencep.com), [ViaCEP](https://viacep.com.br) e [BrasilAPI v2](https://brasilapi.com.br/docs#tag/CEP-V2).
+Este projeto implementa circuit breaker, failover, rate limiting e normalização de respostas num cliente multi-provedor e mostra, de forma interativa, como um app lida com serviços externos instáveis. Ele consulta três APIs públicas de CEP: [OpenCEP](https://opencep.com), [ViaCEP](https://viacep.com.br) e [BrasilAPI v2](https://brasilapi.com.br/docs#tag/CEP-V2).
 
 Não há backend: as chamadas saem do navegador direto para as APIs, que liberam CORS.
 

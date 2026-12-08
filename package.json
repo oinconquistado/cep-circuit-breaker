@@ -1,5 +1,5 @@
 {
-  "name": "circuit-breaker-simulator",
+  "name": "cep-circuit-breaker",
   "version": "0.1.0",
   "private": true,
   "scripts": {

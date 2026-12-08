@@ -18,7 +18,7 @@
 
 ## Produto e decisões deste projeto
 
-Simulador de circuit breaker para o portfólio. Três APIs públicas de CEP (OpenCEP, ViaCEP, BrasilAPI v2) são consultadas **direto do navegador**, sem backend. Decisão de 2026-12-08: as três liberam CORS `*`, o que foi verificado com `curl -H Origin` em respostas 200 e 404.
+`cep-circuit-breaker`: cliente de CEP multi-provedor com circuit breaker, failover, rate limiting e observabilidade, feito para o portfólio. O nome foi trocado em 2026-12-08 (antes `circuit-breaker-simulator`), porque "simulator" soava pouco técnico e o navegador traduzia o nome como "simulador de disjuntor". Três APIs públicas de CEP (OpenCEP, ViaCEP, BrasilAPI v2) são consultadas **direto do navegador**, sem backend. Decisão de 2026-12-08: as três liberam CORS `*`, o que foi verificado com `curl -H Origin` em respostas 200 e 404.
 
 - **Frontend-only substitui as regras de leitura no servidor.** As seções "Data fetching" e "Error handling" abaixo falam de Route Handlers e Server Actions, que aqui não existem. A página (`app/page.tsx`) é de servidor e estática (`ensureStatic = "navigation"`, com `cacheComponents`). O simulador é a única ilha cliente (`components/simulator/`).
 - **Uma requisição só sai de uma ação do usuário.** Não há carga inicial em `useEffect`. O tráfego automático mora no `CepClient` (`startTraffic`/`stopTraffic`), não em efeitos do React, e tem teto porque as APIs são públicas e gratuitas:
@@ -204,8 +204,8 @@ O deploy é um passo explícito, feito a partir de `main`, nunca um efeito colat
 
 | Serviço | Para quê | Observação |
 |---|---|---|
-| Vercel | Hospedagem, previews e produção | Projeto `circuit-breaker-simulator`; produção em `https://cep-circuit-breaker.vercel.app` (domínio adicionado ao projeto; `circuit-breaker-simulator.vercel.app` é de terceiros). O domínio automático `circuit-breaker-simulator-three.vercel.app` foi removido em 2026-12-08, a pedido. Remover só o alias não basta: ele é domínio do projeto e volta no deploy seguinte. A remoção foi feita com `vercel api /v9/projects/circuit-breaker-simulator/domains/<domínio> -X DELETE`. Deploy via CLI; sem variáveis de ambiente |
-| GitHub | Código (`oinconquistado/circuit-breaker-simulator`, público) | Sem Git integration da Vercel: push não publica |
+| Vercel | Hospedagem, previews e produção | Projeto `cep-circuit-breaker` (antes `circuit-breaker-simulator`; o `.vercel/project.json` liga pelo ID, então a troca de nome não exige um novo link); produção em `https://cep-circuit-breaker.vercel.app` (domínio adicionado ao projeto; `circuit-breaker-simulator.vercel.app` é de terceiros). O domínio automático `circuit-breaker-simulator-three.vercel.app` foi removido em 2026-12-08, a pedido. Remover só o alias não basta: ele é domínio do projeto e volta no deploy seguinte. A remoção foi feita com `vercel api /v9/projects/cep-circuit-breaker/domains/<domínio> -X DELETE`. Deploy via CLI; sem variáveis de ambiente |
+| GitHub | Código (`oinconquistado/cep-circuit-breaker`, público; o GitHub redireciona o nome antigo) | Sem Git integration da Vercel: push não publica |
 | OpenCEP | Provedor de CEP | `https://opencep.com/v1/{cep}`, CORS `*` |
 | ViaCEP | Provedor de CEP | `https://viacep.com.br/ws/{cep}/json/`, CORS `*` (exceto no 400) |
 | BrasilAPI v2 | Provedor de CEP (agregador) | `https://brasilapi.com.br/api/cep/v2/{cep}`, CORS `*` |

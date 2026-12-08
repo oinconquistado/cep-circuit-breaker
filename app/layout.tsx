@@ -9,7 +9,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Circuit Breaker de CEP — simulador de resiliência",
+  title:
+    "CEP Circuit Breaker — failover, rate limiting e observabilidade entre APIs de CEP",
   description:
     "Demonstração interativa de circuit breaker, failover, rate limiting e normalização de respostas entre OpenCEP, ViaCEP e BrasilAPI.",
 };

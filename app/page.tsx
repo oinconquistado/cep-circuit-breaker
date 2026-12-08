@@ -12,10 +12,10 @@ import { PROVIDERS } from "@/lib/cep/providers";
 import { ERROR_CATALOG, ERROR_CODES } from "@/lib/errors/catalog";
 import { STRATEGY_LABELS } from "@/lib/ui/labels";
 
-// A página inteira é pré-renderizada; só o simulador roda no navegador.
+// A página inteira é pré-renderizada; só o painel interativo roda no navegador.
 export const ensureStatic = "navigation";
 
-const REPO_URL = "https://github.com/oinconquistado/circuit-breaker-simulator";
+const REPO_URL = "https://github.com/oinconquistado/cep-circuit-breaker";
 
 const STATES = [
   {
@@ -90,11 +90,12 @@ export default function Home() {
     <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 sm:py-12">
       <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Tag tone="accent">Demo de resiliência</Tag>
+          <Tag tone="accent">Resilience patterns</Tag>
           <Tag>100% no navegador</Tag>
         </div>
         <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          Circuit breaker na prática: três APIs de CEP, uma resposta só
+          <span translate="no">CEP Circuit Breaker</span>: failover, rate
+          limiting e observabilidade entre três APIs de CEP
         </h1>
         <p className="max-w-3xl text-muted">
           OpenCEP, ViaCEP e BrasilAPI respondem o mesmo dado em formatos
