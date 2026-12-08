@@ -204,7 +204,7 @@ O deploy é um passo explícito, feito a partir de `main`, nunca um efeito colat
 
 | Serviço | Para quê | Observação |
 |---|---|---|
-| Vercel | Hospedagem, previews e produção | Projeto `circuit-breaker-simulator`; produção em `https://cep-circuit-breaker.vercel.app` (domínio adicionado ao projeto; `circuit-breaker-simulator.vercel.app` é de terceiros). O alias automático `circuit-breaker-simulator-three.vercel.app` foi removido em 2026-12-08 a pedido; confira depois de cada deploy se ele voltou. Deploy via CLI; sem variáveis de ambiente |
+| Vercel | Hospedagem, previews e produção | Projeto `circuit-breaker-simulator`; produção em `https://cep-circuit-breaker.vercel.app` (domínio adicionado ao projeto; `circuit-breaker-simulator.vercel.app` é de terceiros). O domínio automático `circuit-breaker-simulator-three.vercel.app` foi removido em 2026-12-08, a pedido. Remover só o alias não basta: ele é domínio do projeto e volta no deploy seguinte. A remoção foi feita com `vercel api /v9/projects/circuit-breaker-simulator/domains/<domínio> -X DELETE`. Deploy via CLI; sem variáveis de ambiente |
 | GitHub | Código (`oinconquistado/circuit-breaker-simulator`, público) | Sem Git integration da Vercel: push não publica |
 | OpenCEP | Provedor de CEP | `https://opencep.com/v1/{cep}`, CORS `*` |
 | ViaCEP | Provedor de CEP | `https://viacep.com.br/ws/{cep}/json/`, CORS `*` (exceto no 400) |
