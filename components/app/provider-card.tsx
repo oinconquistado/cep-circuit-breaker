@@ -2,11 +2,7 @@
 
 import {
   IconArrowsMaximize,
-  IconCircleCheck,
-  IconCircleHalf2,
-  IconCircleOff,
-  IconCircleX,
-  IconPower,
+  IconPlugConnectedX,
   IconRefresh,
 } from "@tabler/icons-react";
 import { useId } from "react";
@@ -28,11 +24,23 @@ import type { ProviderId } from "@/lib/validation/cep";
 
 export const CIRCUIT_VISUAL: Record<
   CircuitState,
-  { tone: Tone; icon: typeof IconCircleCheck }
+  { tone: Tone; dot: string; pulse: string }
 > = {
-  closed: { tone: "ok", icon: IconCircleCheck },
-  open: { tone: "bad", icon: IconCircleX },
-  half_open: { tone: "warn", icon: IconCircleHalf2 },
+  closed: {
+    tone: "ok",
+    dot: "bg-ok-dot text-ok-dot",
+    pulse: "animate-pulse-ring",
+  },
+  open: {
+    tone: "bad",
+    dot: "bg-bad-strong text-bad-strong",
+    pulse: "animate-pulse-ring-fast",
+  },
+  half_open: {
+    tone: "warn",
+    dot: "bg-warn text-warn",
+    pulse: "animate-pulse-ring",
+  },
 };
 
 export const ms = (value: number | null) =>
@@ -43,7 +51,7 @@ export const secondsUntil = (until: number | null, now: number | null) =>
     ? null
     : Math.max(0, Math.ceil((until - now) / 1000));
 
-/** Estado do circuito como etiqueta; troca com uma animação, e "aberto" dá um pulso. */
+/** Estado do circuito como etiqueta com um ponto que pulsa; a troca de estado anima. */
 export function CircuitPill({
   state,
   enabled,
@@ -54,27 +62,21 @@ export function CircuitPill({
   if (!enabled) {
     return (
       <Pill tone="neutral">
-        <Icon as={IconCircleOff} size="sm" />
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-off" />
         Breaker desligado
       </Pill>
     );
   }
   const visual = CIRCUIT_VISUAL[state.circuit.state];
   return (
-    <span className="relative inline-flex">
-      {state.circuit.state === "open" && (
+    <span key={state.circuit.state} className="inline-flex animate-pop-in">
+      <Pill tone={visual.tone}>
         <span
-          key={state.circuit.retryAt}
           aria-hidden="true"
-          className="absolute inset-0 animate-ping-once rounded-full bg-bad-line"
+          className={`size-1.5 rounded-full ${visual.dot} ${visual.pulse}`}
         />
-      )}
-      <span key={state.circuit.state} className="relative animate-pop-in">
-        <Pill tone={visual.tone}>
-          <Icon as={visual.icon} size="sm" />
-          Circuito {CIRCUIT_LABELS[state.circuit.state].toLowerCase()}
-        </Pill>
-      </span>
+        Circuito {CIRCUIT_LABELS[state.circuit.state].toLowerCase()}
+      </Pill>
     </span>
   );
 }
@@ -294,12 +296,12 @@ export function ProviderCard({
           disabled={!features.circuitBreaker || open}
           className="size-8.5"
         >
-          <Icon as={IconPower} size="sm" />
+          <Icon as={IconPlugConnectedX} size="sm" />
         </IconButton>
         <IconButton
           label={`Reiniciar ${state.name}`}
           onClick={onReset}
-          className="size-8.5"
+          className="size-8.5 hover-spin"
         >
           <Icon as={IconRefresh} size="sm" />
         </IconButton>

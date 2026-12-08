@@ -1,6 +1,10 @@
 "use client";
 
-import { IconExternalLink, IconPower, IconRefresh } from "@tabler/icons-react";
+import {
+  IconExternalLink,
+  IconPlugConnectedX,
+  IconRefresh,
+} from "@tabler/icons-react";
 import { useId } from "react";
 import { CloseButton, Modal } from "@/components/app/modal";
 import {
@@ -152,10 +156,10 @@ export function ProviderModal({
           onClick={onTrip}
           disabled={!features.circuitBreaker || state.circuit.state === "open"}
         >
-          <Icon as={IconPower} size="sm" />
+          <Icon as={IconPlugConnectedX} size="sm" />
           Abrir circuito
         </Button>
-        <Button onClick={onReset}>
+        <Button onClick={onReset} className="hover-spin">
           <Icon as={IconRefresh} size="sm" />
           Reiniciar
         </Button>

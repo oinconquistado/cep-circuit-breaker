@@ -84,7 +84,7 @@ export function ResultPanel({ result }: { result: LookupResult | null }) {
       ) : (
         <div
           key={result.id}
-          className="grid min-h-0 flex-1 animate-fade-up gap-3.5 lg:grid-result"
+          className="grid min-h-0 flex-1 gap-3.5 lg:grid-result"
         >
           <UserView result={result} />
           <div key={tab} className="flex min-h-0 animate-fade-in flex-col">
@@ -128,7 +128,7 @@ function UserView({ result }: { result: LookupResult }) {
     const address = result.address;
     const provider = PROVIDER_BY_ID[address.source.provider];
     return (
-      <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto rounded-xl border border-ok-card-line bg-ok-card p-4">
+      <div className="flex min-h-0 animate-rise flex-col gap-1.5 overflow-y-auto rounded-xl border border-ok-card-line bg-ok-card p-4">
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ok">
           <Icon as={IconMapPin} size="sm" />
           Endereço encontrado via
@@ -172,7 +172,7 @@ function UserView({ result }: { result: LookupResult }) {
   const code = result.errorCode ?? "all_providers_unavailable";
   return (
     <div
-      className={`flex min-h-0 flex-col gap-2 overflow-y-auto rounded-xl border p-4 ${failed ? "border-bad-line bg-bad-soft" : "border-line bg-sunken"}`}
+      className={`flex min-h-0 animate-rise flex-col gap-2 overflow-y-auto rounded-xl border p-4 ${failed ? "border-bad-line bg-bad-soft" : "border-line bg-sunken"}`}
     >
       <div
         className={`flex items-center gap-1.5 text-xs font-medium ${failed ? "text-bad" : "text-ink-3"}`}
@@ -247,8 +247,8 @@ function Attempts({ result }: { result: LookupResult }) {
         {result.attempts.map((attempt, index) => (
           <li
             key={`${attempt.provider}-${index}`}
-            style={{ animationDelay: `${index * 70}ms` }}
-            className="flex min-h-11 shrink-0 animate-fade-up flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-line px-3 py-1.5"
+            style={{ animationDelay: `${120 + index * 70}ms` }}
+            className="flex min-h-11 shrink-0 animate-slide-in flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-line px-3 py-1.5"
           >
             <ProviderDot id={attempt.provider} size="sm" />
             <span className="w-19 text-body font-medium">
@@ -272,7 +272,7 @@ function Attempts({ result }: { result: LookupResult }) {
                 <div
                   style={{
                     width: `${(attempt.latencyMs / max) * 100}%`,
-                    animationDelay: `${index * 70 + 80}ms`,
+                    animationDelay: `${120 + index * 70}ms`,
                   }}
                   className={`h-full origin-left animate-grow-x rounded-full ${PROVIDER_BG[attempt.provider]}`}
                 />

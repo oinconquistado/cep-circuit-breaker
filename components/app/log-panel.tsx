@@ -77,21 +77,22 @@ export function LogPanel({ log, requests, now, onClear }: Props) {
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-divider px-3.5 py-2.5">
         <Eyebrow>Log</Eyebrow>
-        <div role="tablist" aria-label="Tipo de log" className="flex gap-0.5">
+        <div
+          role="tablist"
+          aria-label="Tipo de log"
+          className="flex gap-0.5 rounded-lg bg-track p-0.5"
+        >
           <LogTab
             active={tab === "requests"}
             onClick={() => setTab("requests")}
           >
-            Requisições ({reqRows.length})
-            {pendingCount > 0 && (
-              <span className="size-1.5 animate-live rounded-full bg-accent" />
-            )}
+            Requisições <span className="font-mono">({reqRows.length})</span>
           </LogTab>
           <LogTab
             active={tab === "decisions"}
             onClick={() => setTab("decisions")}
           >
-            Decisões ({decRows.length})
+            Decisões <span className="font-mono">({decRows.length})</span>
           </LogTab>
         </div>
         <fieldset className="m-0 flex flex-wrap gap-1 border-0 p-0">
@@ -121,7 +122,16 @@ export function LogPanel({ log, requests, now, onClear }: Props) {
             onClick={() => setFrozen(frozen ? null : { log, requests })}
             className={frozen ? "border-warn-line bg-warn-soft text-warn" : ""}
           >
-            <Icon as={frozen ? IconPlayerPlay : IconPlayerPause} size="sm" />
+            {frozen ? (
+              <Icon as={IconPlayerPlay} size="sm" />
+            ) : pendingCount > 0 ? (
+              <span
+                aria-hidden="true"
+                className="size-1.5 animate-pulse-ring rounded-full bg-ok-dot text-ok-dot"
+              />
+            ) : (
+              <Icon as={IconPlayerPause} size="sm" />
+            )}
             {frozen ? "Retomar" : "Pausar"}
           </Button>
           <Button
@@ -193,7 +203,7 @@ function LogTab({
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors ${active ? "border-line-strong bg-surface text-ink" : "border-transparent text-muted hover:text-ink"}`}
+      className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all ${active ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}
     >
       {children}
     </button>

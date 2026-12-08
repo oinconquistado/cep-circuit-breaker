@@ -1,6 +1,14 @@
 "use client";
 
-import { IconRefresh } from "@tabler/icons-react";
+import {
+  IconArrowsShuffle,
+  IconCircuitSwitchOpen,
+  IconClock,
+  IconGauge,
+  IconRefresh,
+  IconServerBolt,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
 import { useId } from "react";
 import { CloseButton, Modal } from "@/components/app/modal";
 import { Button, Chip, Switch } from "@/components/app/ui";
@@ -14,6 +22,14 @@ import {
 import { FEATURE_LABELS } from "@/lib/ui/labels";
 import { currentScenario, SCENARIOS, type Scenario } from "@/lib/ui/scenarios";
 import type { ProviderId } from "@/lib/validation/cep";
+
+const FEATURE_ICONS: Record<Feature, TablerIcon> = {
+  circuitBreaker: IconCircuitSwitchOpen,
+  localQuota: IconGauge,
+  failover: IconArrowsShuffle,
+  timeout: IconClock,
+  serverLimit: IconServerBolt,
+};
 
 type Param = {
   key: keyof Settings;
@@ -114,17 +130,23 @@ export function ResilienceModal({
 
   return (
     <Modal open={open} onClose={onClose} labelledBy={titleId} width="lg">
-      <div className="flex items-center gap-2.5 border-b border-track px-6 py-4">
-        <h2 id={titleId} className="m-0 text-lg font-semibold">
-          Recursos de resiliência
-        </h2>
-        <CloseButton onClose={onClose} className="ml-auto" />
+      <div className="flex items-start gap-3 border-b border-track px-6 pt-5 pb-4">
+        <div className="flex-1">
+          <h2 id={titleId} className="m-0 text-lg font-semibold">
+            Recursos de resiliência
+          </h2>
+          <p className="m-0 mt-1 text-body text-muted">
+            Ligue e desligue cada proteção, aplique um cenário de falha e ajuste
+            os limites. As mudanças valem para a próxima busca.
+          </p>
+        </div>
+        <CloseButton onClose={onClose} />
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-4.5">
         <section className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="m-0 text-sm font-semibold">Proteções</h3>
+            <h3 className="m-0 text-body font-semibold">Proteções</h3>
             <Chip
               tone={onCount === 5 ? "ok" : onCount === 0 ? "bad" : "neutral"}
             >
@@ -149,33 +171,46 @@ export function ResilienceModal({
               </Button>
             </div>
           </div>
-          <ul className="m-0 grid list-none gap-2 p-0 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2 lg:grid-cols-5">
             {FEATURES.map((feature) => {
               const on = features[feature];
               const descId = `${baseId}-${feature}`;
               return (
                 <li
                   key={feature}
-                  className={`flex items-start gap-3 rounded-xl border p-3 transition-colors duration-300 ${on ? "border-ok-line bg-ok-card" : "border-line bg-surface"}`}
+                  className="flex flex-col gap-2 rounded-xl border border-line p-3"
                 >
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-body font-semibold">
-                      {FEATURE_LABELS[feature].name}
-                    </span>
+                  <div className="flex items-start gap-2">
                     <span
-                      id={descId}
-                      key={String(on)}
-                      className="animate-fade-in text-xs leading-4.5 text-ink-3"
+                      aria-hidden="true"
+                      className={`flex size-7.5 shrink-0 items-center justify-center rounded-lg transition-colors duration-300 ${on ? "bg-ok-soft text-ok" : "bg-canvas text-muted"}`}
                     >
-                      {FEATURE_LABELS[feature][on ? "on" : "off"]}
+                      <Icon as={FEATURE_ICONS[feature]} />
+                    </span>
+                    <span className="ml-auto">
+                      <Switch
+                        checked={on}
+                        onChange={(next) => onFeature(feature, next)}
+                        label={FEATURE_LABELS[feature].name}
+                        describedBy={descId}
+                      />
                     </span>
                   </div>
-                  <Switch
-                    checked={on}
-                    onChange={(next) => onFeature(feature, next)}
-                    label={FEATURE_LABELS[feature].name}
-                    describedBy={descId}
-                  />
+                  <span className="text-body leading-4.5 font-semibold">
+                    {FEATURE_LABELS[feature].name}
+                  </span>
+                  <p
+                    id={descId}
+                    key={String(on)}
+                    className="m-0 animate-fade-in text-xs leading-4.5 text-ink-3"
+                  >
+                    <span
+                      className={`font-medium ${on ? "text-ok" : "text-muted"}`}
+                    >
+                      {on ? "Ligado." : "Desligado."}
+                    </span>{" "}
+                    {FEATURE_LABELS[feature][on ? "on" : "off"]}
+                  </p>
                 </li>
               );
             })}
@@ -184,11 +219,12 @@ export function ResilienceModal({
 
         <section className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-baseline gap-2">
-            <h3 className="m-0 text-sm font-semibold">Cenários de falha</h3>
-            <span className="text-xs text-muted">
-              Aplica um modo de falha em cada provedor. Falhas simuladas nunca
-              tocam a rede.
-            </span>
+            <h3 className="m-0 text-body font-semibold">
+              Cenários de falha{" "}
+              <span className="font-normal text-muted">
+                · aplicam a simulação nos três provedores
+              </span>
+            </h3>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {SCENARIOS.map((s) => {
@@ -209,8 +245,8 @@ export function ResilienceModal({
         </section>
 
         <section className="flex flex-col gap-3">
-          <h3 className="m-0 text-sm font-semibold">Parâmetros</h3>
-          <div className="grid gap-x-5 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
+          <h3 className="m-0 text-body font-semibold">Parâmetros</h3>
+          <div className="grid gap-x-4.5 gap-y-4 sm:grid-cols-2 lg:grid-cols-5">
             {PARAMS.map((param) => {
               const id = `${baseId}-param-${param.key}`;
               const value = settings[param.key] / param.scale;
@@ -261,7 +297,7 @@ export function ResilienceModal({
       </div>
 
       <div className="flex items-center gap-2 border-t border-track bg-footer px-6 py-3.5">
-        <Button onClick={onRestore}>
+        <Button onClick={onRestore} className="hover-spin">
           <Icon as={IconRefresh} size="sm" />
           Restaurar tudo
         </Button>

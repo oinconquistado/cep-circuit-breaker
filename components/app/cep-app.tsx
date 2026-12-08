@@ -1,11 +1,20 @@
 "use client";
 
+import type { Icon as TablerIcon } from "@tabler/icons-react";
 import {
-  IconAdjustments,
-  IconBook2,
+  IconAdjustmentsHorizontal,
+  IconAlertOctagon,
+  IconBook,
   IconBrandGithub,
+  IconCircuitSwitchClosed,
+  IconCircuitSwitchOpen,
+  IconCode,
+  IconCreditCard,
+  IconFlask,
   IconInfoCircle,
-  IconPlugConnected,
+  IconLayoutGrid,
+  IconRoute,
+  IconShieldCheck,
 } from "@tabler/icons-react";
 import { type ReactNode, useId, useState } from "react";
 import {
@@ -26,6 +35,21 @@ import { Icon } from "@/components/icon";
 import { DEFAULT_SETTINGS, FEATURES } from "@/lib/cep/client";
 import type { AboutTab, HelpTab, Section } from "@/lib/ui/sections";
 import type { ProviderId } from "@/lib/validation/cep";
+
+const HELP_ICONS: Record<HelpTab, TablerIcon> = {
+  overview: IconInfoCircle,
+  states: IconCircuitSwitchOpen,
+  strategies: IconRoute,
+  contract: IconCode,
+  errors: IconAlertOctagon,
+};
+
+const ABOUT_ICONS: Record<AboutTab, TablerIcon> = {
+  what: IconFlask,
+  uses: IconLayoutGrid,
+  pay: IconCreditCard,
+  beyond: IconShieldCheck,
+};
 
 type ModalState =
   | { kind: "none" }
@@ -88,9 +112,9 @@ export function CepApp({ repoUrl, help, about }: Props) {
       <header className="flex shrink-0 flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-line bg-surface px-4 py-2.5 app:h-14 app:flex-nowrap app:py-0">
         <span
           aria-hidden="true"
-          className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-surface"
+          className="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-ink text-surface"
         >
-          <Icon as={IconPlugConnected} size="sm" />
+          <Icon as={IconCircuitSwitchClosed} />
         </span>
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-2">
@@ -114,11 +138,11 @@ export function CepApp({ repoUrl, help, about }: Props) {
             Sobre a simulação
           </Button>
           <Button onClick={() => openHelp("overview")}>
-            <Icon as={IconBook2} size="sm" />
+            <Icon as={IconBook} size="sm" />
             Como funciona
           </Button>
           <Button onClick={() => setModal({ kind: "res" })}>
-            <Icon as={IconAdjustments} size="sm" />
+            <Icon as={IconAdjustmentsHorizontal} size="sm" />
             Resiliência
             <Chip
               tone={onCount === 5 ? "ok" : onCount === 0 ? "bad" : "neutral"}
@@ -132,7 +156,7 @@ export function CepApp({ repoUrl, help, about }: Props) {
             href={repoUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-body font-medium text-ink transition-colors hover:bg-sunken"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-body font-medium text-accent no-underline transition-colors hover:bg-accent-soft hover:text-accent-strong"
           >
             <Icon as={IconBrandGithub} size="sm" />
             Código no GitHub
@@ -147,8 +171,8 @@ export function CepApp({ repoUrl, help, about }: Props) {
             {snapshot.providers.map((state, index) => (
               <div
                 key={state.id}
-                style={{ animationDelay: `${index * 60}ms` }}
-                className="flex animate-fade-up flex-col app:min-h-0 app:flex-1"
+                style={{ animationDelay: `${index * 70}ms` }}
+                className="flex animate-rise flex-col app:min-h-0 app:flex-1"
               >
                 <ProviderCard
                   state={state}
@@ -166,8 +190,8 @@ export function CepApp({ repoUrl, help, about }: Props) {
         </div>
 
         <div
-          style={{ animationDelay: "120ms" }}
-          className="flex min-w-0 animate-fade-up flex-col gap-3 lg:col-span-2 app:col-span-1 app:min-h-0"
+          style={{ animationDelay: "60ms" }}
+          className="flex min-w-0 animate-rise flex-col gap-3 lg:col-span-2 app:col-span-1 app:min-h-0"
         >
           <SearchPanel
             pending={snapshot.pending}
@@ -190,8 +214,8 @@ export function CepApp({ repoUrl, help, about }: Props) {
 
         <aside
           aria-label="Métricas e configuração"
-          style={{ animationDelay: "200ms" }}
-          className="flex animate-fade-up flex-col gap-3 lg:col-span-2 app:col-span-1 app:min-h-0 app:overflow-y-auto"
+          style={{ animationDelay: "120ms" }}
+          className="flex animate-rise flex-col gap-3 lg:col-span-2 app:col-span-1 app:min-h-0 app:overflow-y-auto"
         >
           <MetricsPanel snapshot={snapshot} />
           <ResilienceSummary
@@ -201,7 +225,11 @@ export function CepApp({ repoUrl, help, about }: Props) {
           <LearnPanel
             topics={help
               .filter((s) => s.id !== "overview")
-              .map((s) => ({ id: s.id, label: s.label }))}
+              .map((s) => ({
+                id: s.id,
+                label: s.label,
+                icon: HELP_ICONS[s.id],
+              }))}
             onPick={(id) => openHelp(id as HelpTab)}
           />
         </aside>
@@ -244,6 +272,7 @@ export function CepApp({ repoUrl, help, about }: Props) {
         titleId={helpTitle}
         title="Como funciona"
         sections={help}
+        icons={HELP_ICONS}
         current={helpTab}
         onPick={setHelpTab}
         width="lg"
@@ -256,6 +285,8 @@ export function CepApp({ repoUrl, help, about }: Props) {
         eyebrow="Sobre a simulação"
         title="Por que isso importa fora da demo"
         sections={about}
+        icons={ABOUT_ICONS}
+        tiles
         current={aboutTab}
         onPick={setAboutTab}
         width="2xl"
@@ -284,6 +315,8 @@ function TabbedModal<T extends string>({
   eyebrow,
   title,
   sections,
+  icons,
+  tiles = false,
   current,
   onPick,
   width,
@@ -295,6 +328,9 @@ function TabbedModal<T extends string>({
   eyebrow?: string;
   title: string;
   sections: Section<T>[];
+  icons: Record<T, TablerIcon>;
+  /** Ícone em ladrilho (Sobre) ou solto ao lado do rótulo (Como funciona). */
+  tiles?: boolean;
   current: T;
   onPick: (id: T) => void;
   width: "lg" | "2xl";
@@ -331,7 +367,13 @@ function TabbedModal<T extends string>({
           </div>
           <SideNav
             label="Seções"
-            items={sections.map(({ id, label, sub }) => ({ id, label, sub }))}
+            items={sections.map(({ id, label, sub }) => ({
+              id,
+              label,
+              sub,
+              icon: icons[id],
+            }))}
+            tiles={tiles}
             current={current}
             onPick={onPick}
           />
@@ -347,7 +389,7 @@ function TabbedModal<T extends string>({
                 key={section.id}
                 aria-label={section.label}
                 hidden={section.id !== current}
-                className="animate-fade-up"
+                className="animate-rise"
               >
                 {section.content}
               </section>

@@ -99,7 +99,13 @@ export function SearchPanel({
             className="min-w-0 flex-1 border-0 bg-transparent font-mono text-lg text-ink outline-none"
           />
         </div>
-        <Button type="submit" variant="primary" size="lg" disabled={busy}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={busy}
+          className="shine"
+        >
           <Icon
             as={pending && !running ? IconLoader2 : IconSearch}
             className={pending && !running ? "animate-spin" : ""}

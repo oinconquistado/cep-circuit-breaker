@@ -1,6 +1,6 @@
 "use client";
 
-import { IconX } from "@tabler/icons-react";
+import { IconX, type Icon as TablerIcon } from "@tabler/icons-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Icon } from "@/components/icon";
 
@@ -74,7 +74,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`flex max-h-full w-full flex-col overflow-hidden rounded-2xl bg-surface shadow-modal outline-none transition-overlay ${WIDTH[width]} ${tall ? "h-full max-h-190" : ""} ${open ? "translate-y-0 scale-100" : "translate-y-3 scale-97"}`}
+        className={`flex max-h-full w-full flex-col overflow-hidden rounded-2xl bg-surface shadow-modal outline-none transition-overlay ${WIDTH[width]} ${tall ? "h-full max-h-190" : ""} ${open ? "translate-y-0 scale-100" : "translate-y-3.5 scale-98"}`}
       >
         {children}
       </div>
@@ -108,11 +108,13 @@ export function SideNav<T extends string>({
   current,
   onPick,
   label,
+  tiles = false,
 }: {
-  items: { id: T; label: string; sub?: string }[];
+  items: { id: T; label: string; sub?: string; icon: TablerIcon }[];
   current: T;
   onPick: (id: T) => void;
   label: string;
+  tiles?: boolean;
 }) {
   return (
     <ul aria-label={label} className="m-0 flex list-none flex-col gap-1 p-0">
@@ -124,16 +126,29 @@ export function SideNav<T extends string>({
               type="button"
               onClick={() => onPick(item.id)}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-11 w-full flex-col justify-center gap-0.5 rounded-lg px-2.5 py-1.5 text-left transition-colors ${active ? "bg-surface shadow-sm" : "hover:bg-track"}`}
+              className={`flex w-full items-center rounded-lg text-left transition-all ${tiles ? "min-h-12 gap-2.5 px-2.5 py-1.5" : "h-9 gap-2 px-2.5"} ${active ? "bg-surface shadow-sm" : "hover:bg-track"}`}
             >
-              <span
-                className={`text-body font-semibold ${active ? "text-ink" : "text-ink-2"}`}
-              >
-                {item.label}
-              </span>
-              {item.sub && (
-                <span className="text-micro text-muted">{item.sub}</span>
+              {tiles ? (
+                <span
+                  className={`flex size-7.5 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${active ? "bg-accent text-surface" : "bg-track text-ink-3"}`}
+                >
+                  <Icon as={item.icon} />
+                </span>
+              ) : (
+                <span className={active ? "text-ink" : "text-muted"}>
+                  <Icon as={item.icon} />
+                </span>
               )}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span
+                  className={`text-body ${tiles ? "font-semibold" : "font-medium"} ${active ? "text-ink" : "text-ink-2"}`}
+                >
+                  {item.label}
+                </span>
+                {item.sub && (
+                  <span className="text-micro text-muted">{item.sub}</span>
+                )}
+              </span>
             </button>
           </li>
         );

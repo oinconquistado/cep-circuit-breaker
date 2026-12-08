@@ -1,4 +1,12 @@
-import { IconAlertTriangle } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconBell,
+  IconId,
+  IconMap,
+  IconShoppingCart,
+  IconTopologyStar3,
+  IconTruck,
+} from "@tabler/icons-react";
 import { Chip, type Tone } from "@/components/app/ui";
 import { Icon } from "@/components/icon";
 
@@ -132,6 +140,15 @@ export function AboutWhat() {
   );
 }
 
+const USE_CASE_ICONS = [
+  IconShoppingCart,
+  IconTruck,
+  IconBell,
+  IconId,
+  IconMap,
+  IconTopologyStar3,
+];
+
 const USE_CASES = [
   [
     "Checkout e cadastro",
@@ -174,11 +191,18 @@ export function AboutUses() {
         demo respondem isso em qualquer integração.
       </Intro>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {USE_CASES.map(([title, body, patterns]) => (
+        {USE_CASES.map(([title, body, patterns], i) => (
           <div
             key={title}
-            className="flex flex-col gap-2 rounded-xl border border-line p-4"
+            style={{ animationDelay: `${i * 50}ms` }}
+            className="flex animate-rise flex-col gap-2 rounded-xl border border-line p-4"
           >
+            <span
+              aria-hidden="true"
+              className="flex size-8.5 items-center justify-center rounded-lg bg-accent-soft text-accent-ink"
+            >
+              <Icon as={USE_CASE_ICONS[i]} />
+            </span>
             <span className="text-sm font-semibold">{title}</span>
             <p className="m-0 text-body text-ink-2">{body}</p>
             <span className="mt-auto font-mono text-micro text-accent-ink">
@@ -273,8 +297,12 @@ export function AboutPay() {
             </tr>
           </thead>
           <tbody>
-            {PAY_PATTERNS.map(([pattern, tag, title, body]) => (
-              <tr key={pattern} className="border-t border-divider align-top">
+            {PAY_PATTERNS.map(([pattern, tag, title, body], i) => (
+              <tr
+                key={pattern}
+                style={{ animationDelay: `${i * 45}ms` }}
+                className="animate-slide-in border-t border-divider align-top"
+              >
                 <td className="px-3.5 py-3 text-body font-semibold whitespace-nowrap">
                   {pattern}
                 </td>
@@ -342,7 +370,8 @@ export function AboutBeyond() {
         {BEYOND.map(([title, body], i) => (
           <li
             key={title}
-            className="flex gap-3 rounded-xl border border-line px-4 py-3.5"
+            style={{ animationDelay: `${i * 40}ms` }}
+            className="flex animate-rise gap-3 rounded-xl border border-line px-4 py-3.5"
           >
             <span
               aria-hidden="true"

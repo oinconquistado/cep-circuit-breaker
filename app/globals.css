@@ -78,7 +78,13 @@
   --animate-fade-up: fade-up 260ms var(--ease-snappy) both;
   --animate-pop-in: pop-in 240ms var(--ease-snappy) both;
   --animate-row-in: row-in 900ms ease-out both;
-  --animate-grow-x: grow-x 520ms var(--ease-snappy) both;
+  --animate-slide-in: slide-in 350ms var(--ease-snappy) both;
+  --animate-rise: rise 450ms var(--ease-snappy) both;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+  --animate-pulse-ring-fast: pulse-ring 1.2s ease-out infinite;
+  --animate-spin-once: turn 600ms var(--ease-snappy);
+  --animate-shine: shine 700ms ease;
+  --animate-grow-x: grow-x 800ms var(--ease-snappy) both;
   --animate-tick: tick 280ms var(--ease-snappy);
   --animate-ping-once: ping-once 900ms ease-out both;
   --animate-reveal: reveal 700ms ease-out both;
@@ -105,13 +111,49 @@
   @keyframes row-in {
     0% {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateX(-6px);
       background-color: var(--color-accent-soft);
     }
-    25% {
+    30% {
       opacity: 1;
       transform: none;
       background-color: var(--color-accent-soft);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 currentColor;
+    }
+    70% {
+      box-shadow: 0 0 0 6px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes shine {
+    from {
+      transform: translateX(-120%);
+    }
+    to {
+      transform: translateX(220%);
     }
   }
   @keyframes grow-x {
@@ -185,6 +227,14 @@ button {
   cursor: pointer;
 }
 
+/* Resposta tátil comum a todo botão: escurece no hover e afunda no clique. */
+button:enabled:hover {
+  filter: brightness(0.97);
+}
+button:enabled:active {
+  transform: scale(0.97);
+}
+
 button:disabled {
   cursor: not-allowed;
 }
@@ -197,6 +247,45 @@ button:disabled {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+  }
+}
+
+/* Ícone gira uma vez no hover (ações de reiniciar). */
+@utility hover-spin {
+  &:hover svg {
+    animation: var(--animate-spin-once);
+  }
+}
+
+/* Ícone desliza para a direita no hover (links de navegação). */
+@utility hover-nudge {
+  & svg:last-child {
+    transition: transform 180ms ease;
+  }
+  &:hover svg:last-child {
+    transform: translateX(3px);
+  }
+}
+
+/* Brilho que atravessa o botão principal no hover. */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.28),
+      transparent
+    );
+    transform: translateX(-120%);
+  }
+  &:hover::after {
+    animation: var(--animate-shine);
   }
 }
 

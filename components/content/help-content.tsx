@@ -1,4 +1,11 @@
+import {
+  IconCircleDashed,
+  IconCircuitSwitchClosed,
+  IconCircuitSwitchOpen,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
 import { Chip, type Tone } from "@/components/app/ui";
+import { Icon } from "@/components/icon";
 import { STRATEGIES } from "@/lib/cep/client";
 import { PROVIDERS } from "@/lib/cep/providers";
 import { ERROR_CATALOG, ERROR_CODES } from "@/lib/errors/catalog";
@@ -36,20 +43,23 @@ export function HelpOverview() {
   );
 }
 
-const STATES: { name: string; tone: Tone; text: string }[] = [
+const STATES: { name: string; tone: Tone; icon: TablerIcon; text: string }[] = [
   {
     name: "Fechado",
     tone: "ok",
+    icon: IconCircuitSwitchClosed,
     text: "Tudo passa. Cada falha seguida soma; um sucesso zera a contagem. Ao atingir o limite, o circuito abre.",
   },
   {
     name: "Aberto",
     tone: "bad",
+    icon: IconCircuitSwitchOpen,
     text: "Chamadas são recusadas na hora, sem tocar a rede (fail fast). O usuário não espera um timeout que já sabemos que vai acontecer.",
   },
   {
     name: "Meio-aberto",
     tone: "warn",
+    icon: IconCircleDashed,
     text: "Depois do cooldown, uma única chamada de teste (a sonda) passa. Sucesso fecha o circuito; falha abre de novo.",
   },
 ];
@@ -59,12 +69,17 @@ export function HelpStates() {
     <div className="flex flex-col gap-3.5">
       <h3 className="m-0 text-xl font-semibold">Os três estados do circuito</h3>
       <div className="grid gap-3 md:grid-cols-3">
-        {STATES.map((state) => (
+        {STATES.map((state, i) => (
           <div
             key={state.name}
-            className="flex flex-col gap-2.5 rounded-xl border border-line p-4"
+            style={{ animationDelay: `${i * 60}ms` }}
+            className="flex animate-rise flex-col gap-2.5 rounded-xl border border-line p-4"
           >
-            <Chip tone={state.tone} className="self-start rounded-full px-2.5">
+            <Chip
+              tone={state.tone}
+              className="gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-semibold"
+            >
+              <Icon as={state.icon} size="sm" />
               {state.name}
             </Chip>
             <p className="m-0 text-body text-ink-2">{state.text}</p>
@@ -188,10 +203,11 @@ export function HelpStrategies() {
     <div className="flex flex-col gap-3.5">
       <h3 className="m-0 text-xl font-semibold">Estratégias de roteamento</h3>
       <div className="grid gap-3 md:grid-cols-2">
-        {STRATEGIES.map((id) => (
+        {STRATEGIES.map((id, i) => (
           <div
             key={id}
-            className="flex flex-col gap-1.5 rounded-xl border border-line p-4"
+            style={{ animationDelay: `${i * 50}ms` }}
+            className="flex animate-rise flex-col gap-1.5 rounded-xl border border-line p-4"
           >
             <span className="text-sm font-semibold">
               {STRATEGY_LABELS[id].name}{" "}
