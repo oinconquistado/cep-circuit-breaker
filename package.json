@@ -11,7 +11,7 @@
     "ci": "biome ci .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify": "pnpm ci && pnpm typecheck && pnpm test && pnpm build"
+    "verify": "pnpm run ci && pnpm run test && pnpm run build && pnpm run typecheck"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.55.0",

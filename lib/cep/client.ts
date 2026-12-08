@@ -35,7 +35,6 @@ export type Settings = {
   cooldownMs: number;
   timeoutMs: number;
   quotaPerMinute: number;
-  slowDelayMs: number;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -43,7 +42,6 @@ export const DEFAULT_SETTINGS: Settings = {
   cooldownMs: 15_000,
   timeoutMs: 3_000,
   quotaPerMinute: 8,
-  slowDelayMs: 4_000,
 };
 
 export type AttemptOutcome =
@@ -455,7 +453,6 @@ export class CepClient {
         timeoutMs: this.settings.timeoutMs,
         signal,
         fault: runtime.fault,
-        slowDelayMs: this.settings.slowDelayMs,
         random: this.random,
       });
     } catch (error) {

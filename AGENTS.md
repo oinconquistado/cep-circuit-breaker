@@ -26,7 +26,7 @@ Simulador de circuit breaker para o portfólio. Três APIs públicas de CEP (Ope
   - Usa `cache: "no-store"`, porque o cache do navegador falsificaria a latência.
   - Não envia header customizado, o que evita o preflight de CORS.
   - Um timeout (`AbortSignal.timeout`) conta como falha. Um cancelamento feito pelo próprio app, na corrida, vira `aborted` e não conta.
-- **As falhas simuladas moram no wrapper e nunca tocam a rede.** Os modos são `down`, `slow`, `http_500`, `rate_limited`, `malformed` e `flaky`. O log e a timeline marcam essas chamadas como "simulado".
+- **As falhas simuladas moram no wrapper e nunca tocam a rede.** "Lento" espera até o timeout disparar, qualquer que seja o timeout configurado. Os modos são `down`, `slow`, `http_500`, `rate_limited`, `malformed` e `flaky`. O log e a timeline marcam essas chamadas como "simulado".
 - **O núcleo não usa React e recebe o relógio injetado.**
   - Ele fica em `lib/resilience/` (circuit breaker, janela deslizante e latência) e em `lib/cep/client.ts` (o orquestrador). A UI assina o estado via `useSyncExternalStore`.
   - Nada no snapshot inicial pode ler o relógio, senão o prerender falha.
@@ -145,7 +145,7 @@ O deploy é um passo explícito, feito a partir de `main`, nunca um efeito colat
 - **Deploy pré-compilado:** `vercel build` seguido de `vercel deploy --prebuilt --prod`. O artefato enviado é o que foi compilado localmente, sem recompilar na Vercel.
 - **Variáveis:** `vercel env pull` baixa as variáveis de desenvolvimento para `.env.local`. Adicionar uma de produção é `vercel env add <NAME> production`, sem escrever o valor em arquivo versionado.
 - **Depois do deploy de produção**, abra a rota alterada. Um build verde não garante que a página carrega.
-- **Caminho escolhido (2026-12-08): só a CLI.** O Git integration da Vercel não está ligado, então um push no GitHub não publica. `vercel link` religa o integration automaticamente: depois de um link, rode `vercel git disconnect`. O fluxo é `pnpm verify` (biome ci, tsc, vitest e build), depois commit em `main`, `git push` e `pnpm dlx vercel --prod`.
+- **Caminho escolhido (2026-12-08): só a CLI.** O Git integration da Vercel não está ligado, então um push no GitHub não publica. `vercel link` religa o integration automaticamente: depois de um link, rode `vercel git disconnect`. O fluxo é `pnpm verify` (biome ci, vitest, build e tsc; o tsc vem depois do build porque depende dos tipos de rota gerados, como `LayoutProps`), depois commit em `main`, `git push` e `pnpm dlx vercel --prod`.
 
 ### Testing constraints
 

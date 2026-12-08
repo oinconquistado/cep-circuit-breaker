@@ -26,7 +26,7 @@ pnpm dev
 ## Verificar
 
 ```bash
-pnpm verify   # biome ci + tsc + vitest + next build
+pnpm verify   # biome ci + vitest + next build + tsc
 ```
 
 ## Estrutura

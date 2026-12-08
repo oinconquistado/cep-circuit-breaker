@@ -48,8 +48,6 @@ export type FetchJsonOptions = {
   /** Sinal de cancelamento do chamador (ex.: corrida entre provedores). */
   signal?: AbortSignal;
   fault?: FaultMode;
-  /** Atraso extra do modo "slow". */
-  slowDelayMs?: number;
   random?: () => number;
 };
 
@@ -57,13 +55,7 @@ export async function fetchJson(
   url: string,
   options: FetchJsonOptions,
 ): Promise<HttpResponse> {
-  const {
-    timeoutMs,
-    signal,
-    fault = "none",
-    slowDelayMs = 4000,
-    random = Math.random,
-  } = options;
+  const { timeoutMs, signal, fault = "none", random = Math.random } = options;
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
   const combined = signal
     ? AbortSignal.any([signal, timeoutSignal])
@@ -114,8 +106,17 @@ export async function fetchJson(
     };
   }
 
+  if (effective === "slow") {
+    // Lento = nunca responde dentro do prazo: espera até o timeout disparar, sem tocar a rede.
+    try {
+      await sleep(timeoutMs + 1_000, combined);
+    } catch (error) {
+      throw classify(error, true);
+    }
+    throw new TransportError("timeout", elapsed(), true);
+  }
+
   try {
-    if (effective === "slow") await sleep(slowDelayMs, combined);
     // no-store: o cache do navegador falsificaria a latência.
     // Sem headers customizados: evita preflight de CORS.
     const response = await fetch(url, { signal: combined, cache: "no-store" });
@@ -125,10 +126,10 @@ export async function fetchJson(
       body: safeJson(rawText),
       rawText,
       latencyMs: elapsed(),
-      simulated: effective === "slow",
+      simulated: false,
     };
   } catch (error) {
-    throw classify(error, effective === "slow");
+    throw classify(error, false);
   }
 }
 
