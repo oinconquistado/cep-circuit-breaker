@@ -145,7 +145,7 @@ O deploy é um passo explícito, feito a partir de `main`, nunca um efeito colat
 - **Deploy pré-compilado:** `vercel build` seguido de `vercel deploy --prebuilt --prod`. O artefato enviado é o que foi compilado localmente, sem recompilar na Vercel.
 - **Variáveis:** `vercel env pull` baixa as variáveis de desenvolvimento para `.env.local`. Adicionar uma de produção é `vercel env add <NAME> production`, sem escrever o valor em arquivo versionado.
 - **Depois do deploy de produção**, abra a rota alterada. Um build verde não garante que a página carrega.
-- **Caminho escolhido (2026-12-08): só a CLI.** O Git integration da Vercel não está ligado, então um push no GitHub não publica. O fluxo é `pnpm verify` (biome ci, tsc, vitest e build), depois commit em `main`, `git push` e `pnpm dlx vercel --prod`.
+- **Caminho escolhido (2026-12-08): só a CLI.** O Git integration da Vercel não está ligado, então um push no GitHub não publica. `vercel link` religa o integration automaticamente: depois de um link, rode `vercel git disconnect`. O fluxo é `pnpm verify` (biome ci, tsc, vitest e build), depois commit em `main`, `git push` e `pnpm dlx vercel --prod`.
 
 ### Testing constraints
 
@@ -190,7 +190,7 @@ O deploy é um passo explícito, feito a partir de `main`, nunca um efeito colat
 
 | Serviço | Para quê | Observação |
 |---|---|---|
-| Vercel | Hospedagem, previews e produção | Deploy via `vercel` CLI; sem variáveis de ambiente |
+| Vercel | Hospedagem, previews e produção | Projeto `circuit-breaker-simulator`; produção em `https://cep-circuit-breaker.vercel.app` (domínio adicionado ao projeto; `circuit-breaker-simulator.vercel.app` é de terceiros). Deploy via CLI; sem variáveis de ambiente |
 | GitHub | Código (`oinconquistado/circuit-breaker-simulator`, público) | Sem Git integration da Vercel: push não publica |
 | OpenCEP | Provedor de CEP | `https://opencep.com/v1/{cep}`, CORS `*` |
 | ViaCEP | Provedor de CEP | `https://viacep.com.br/ws/{cep}/json/`, CORS `*` (exceto no 400) |
