@@ -2,7 +2,14 @@
 
 **Demo:** https://cep-circuit-breaker.vercel.app
 
-![CEP Circuit Breaker: o OpenCEP está fora do ar com o circuito aberto, a busca pula o provedor sem tocar a rede e o ViaCEP responde pelo failover](./docs/screenshot.png)
+![CEP Circuit Breaker no tema claro: o OpenCEP está fora do ar com o circuito aberto, a busca pula o provedor sem tocar a rede e o ViaCEP responde pelo failover](./docs/screenshot.png)
+
+<details>
+<summary>Tema escuro</summary>
+
+![CEP Circuit Breaker no tema escuro, no mesmo cenário: OpenCEP com circuito aberto e failover para o ViaCEP](./docs/screenshot-dark.png)
+
+</details>
 
 Um laboratório de resiliência que roda inteiro no navegador. Três APIs públicas de CEP ([OpenCEP](https://opencep.com), [ViaCEP](https://viacep.com.br) e [BrasilAPI v2](https://brasilapi.com.br/docs#tag/CEP-V2)) fazem o papel de qualquer dependência externa. Elas respondem o mesmo dado com formatos, latências e limites diferentes.
 
@@ -14,7 +21,9 @@ Não há backend: as chamadas saem do navegador direto para as APIs, que liberam
 
 ![Animação: uma busca real, o OpenCEP derrubado até o circuito abrir, o failover para o ViaCEP, o modal de resiliência com interruptores e cenários, e o modal "Sobre a simulação"](./docs/demo.gif)
 
-Uma busca real, a resposta bruta ao lado do normalizado, o OpenCEP derrubado até o circuito abrir, o failover para o ViaCEP, o log de decisões, o modal de resiliência e o modal "Sobre a simulação".
+Uma busca real, a resposta bruta ao lado do normalizado, o OpenCEP derrubado até o circuito abrir, o failover para o ViaCEP, o log de decisões, o modal de resiliência, o modal "Sobre a simulação" e, no fim, a troca para o tema escuro e de volta.
+
+O tema segue o sistema operacional na primeira visita e lembra a escolha feita no botão sol/lua do cabeçalho.
 
 ## O que a ferramenta simula
 
@@ -103,6 +112,7 @@ pnpm verify   # biome ci + vitest + next build + tsc
 | `lib/errors/catalog.ts` | Códigos de erro e as frases para o usuário |
 | `components/app/` | A ilha cliente: o app em tela cheia e os modais |
 | `components/content/` | Textos dos modais, renderizados no servidor |
-| `docs/` | A captura e o GIF deste README |
+| `lib/ui/theme.ts` | Tema claro/escuro: script que aplica o tema antes da pintura |
+| `docs/` | As capturas (clara e escura) e o GIF deste README |
 
 Feito com Next.js, React, Tailwind CSS v4, Zod e Tabler Icons. As decisões de arquitetura estão em [`AGENTS.md`](./AGENTS.md).
