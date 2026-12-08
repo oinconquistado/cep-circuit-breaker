@@ -10,6 +10,12 @@ Você provoca falhas, liga e desliga cada proteção e vê, chamada a chamada, o
 
 Não há backend: as chamadas saem do navegador direto para as APIs, que liberam CORS. As falhas simuladas nunca tocam a rede.
 
+### Em movimento
+
+![Animação: uma busca real, o OpenCEP derrubado até o circuito abrir, o failover para o ViaCEP, o modal de resiliência com interruptores e cenários, e o modal "Sobre a simulação"](./docs/demo.gif)
+
+Uma busca real, a resposta bruta ao lado do normalizado, o OpenCEP derrubado até o circuito abrir, o failover para o ViaCEP, o log de decisões, o modal de resiliência e o modal "Sobre a simulação".
+
 ## O que a ferramenta simula
 
 ### Falhas que você provoca
@@ -97,6 +103,6 @@ pnpm verify   # biome ci + vitest + next build + tsc
 | `lib/errors/catalog.ts` | Códigos de erro e as frases para o usuário |
 | `components/app/` | A ilha cliente: o app em tela cheia e os modais |
 | `components/content/` | Textos dos modais, renderizados no servidor |
-| `docs/screenshot.png` | A imagem deste README |
+| `docs/` | A captura e o GIF deste README |
 
 Feito com Next.js, React, Tailwind CSS v4, Zod e Tabler Icons. As decisões de arquitetura estão em [`AGENTS.md`](./AGENTS.md).
