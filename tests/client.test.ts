@@ -183,3 +183,82 @@ describe("CepClient", () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+describe("recursos liga/desliga", () => {
+  it("circuit breaker desligado: continua chamando o provedor que falha", async () => {
+    const { client, calls } = makeClient(down);
+    client.updateSettings({ failureThreshold: 1 });
+    client.setFeature("circuitBreaker", false);
+    await client.lookup("01001000", "failover");
+    await client.lookup("01001000", "failover");
+    expect(calls.filter((c) => c === "opencep.com")).toHaveLength(2);
+    expect(client.getSnapshot().providers[0].counters.blockedByCircuit).toBe(0);
+  });
+
+  it("failover desligado: para no primeiro provedor", async () => {
+    const { client, calls } = makeClient(down);
+    client.setFeature("failover", false);
+    const r = await client.lookup("01001000", "failover");
+    expect(r.status).toBe("failed");
+    expect(calls).toEqual(["opencep.com"]);
+  });
+
+  it("sem cota local, o limite do servidor devolve 429 simulado sem tocar a rede", async () => {
+    const { client, calls } = makeClient(async (url, opts) =>
+      opts.fault === "rate_limited"
+        ? {
+            status: 429,
+            body: {},
+            rawText: "{}",
+            latencyMs: 5,
+            simulated: true,
+          }
+        : okFor(url),
+    );
+    client.setFeature("localQuota", false);
+    client.updateSettings({ serverLimitPerMinute: 2, failureThreshold: 5 });
+    for (let i = 0; i < 3; i++) await client.lookup("01001000", "failover");
+    const opencep = client.getSnapshot().providers[0];
+    expect(opencep.counters).toMatchObject({
+      ok: 2,
+      serverRejected: 1,
+      failed: 1,
+    });
+    expect(calls.filter((c) => c === "opencep.com")).toHaveLength(3);
+  });
+
+  it("esgotar a cota local faz o provedor ser pulado", async () => {
+    const { client, calls } = makeClient(async (url) => okFor(url));
+    client.exhaustQuota("opencep");
+    const r = await client.lookup("01001000", "failover");
+    expect(r.attempts[0].outcome).toBe("quota_exhausted");
+    expect(calls).toEqual(["viacep.com.br"]);
+    expect(
+      client.getSnapshot().requests.some((q) => q.state === "blocked"),
+    ).toBe(true);
+  });
+
+  it("console de rede registra cada chamada com status e latência", async () => {
+    const { client } = makeClient(async (url) => okFor(url, 42));
+    await client.lookup("01001000", "compare");
+    const reqs = client.getSnapshot().requests;
+    expect(reqs).toHaveLength(3);
+    expect(
+      reqs.every(
+        (q) => q.state === "done" && q.status === 200 && q.latencyMs === 42,
+      ),
+    ).toBe(true);
+    expect(
+      client.getSnapshot().providers.every((p) => p.counters.network === 1),
+    ).toBe(true);
+  });
+
+  it("rajada faz BURST_SIZE buscas", async () => {
+    const { client } = makeClient(async (url) => okFor(url));
+    client.setFeature("localQuota", false);
+    client.setFeature("serverLimit", false);
+    await client.startTraffic("01001000", "burst");
+    expect(client.getSnapshot().totals.lookups).toBe(10);
+    expect(client.getSnapshot().traffic.mode).toBe("idle");
+  });
+});

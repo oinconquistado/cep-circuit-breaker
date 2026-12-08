@@ -48,6 +48,13 @@ export class SlidingWindowLimiter {
     this.hits = [];
   }
 
+  /** Ocupa todas as vagas da janela de uma vez (para demonstrar a cota esgotada sem tocar a rede). */
+  fill() {
+    this.prune();
+    const now = this.now();
+    while (this.hits.length < this.limit) this.hits.push(now);
+  }
+
   private prune() {
     // Sem requisições na janela não há o que expirar: não lê o relógio (render no servidor fica estável).
     if (this.hits.length === 0) return;

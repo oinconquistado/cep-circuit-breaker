@@ -3,6 +3,7 @@
 import {
   IconCircleCheck,
   IconCircleHalf2,
+  IconCircleOff,
   IconCircleX,
   IconExternalLink,
   IconFlask,
@@ -12,11 +13,12 @@ import {
 import { useId } from "react";
 import { Icon } from "@/components/icon";
 import { Sparkline } from "@/components/simulator/sparkline";
-import { ProviderDot, Tag, type Tone } from "@/components/ui";
-import type { ProviderState } from "@/lib/cep/client";
+import { Meter, ProviderDot, Tag, type Tone } from "@/components/ui";
+import type { Features, ProviderState } from "@/lib/cep/client";
 import { PROVIDER_BY_ID } from "@/lib/cep/providers";
 import { FAULT_MODES, type FaultMode } from "@/lib/http/fetch-json";
 import type { CircuitState } from "@/lib/resilience/circuit-breaker";
+import type { RateLimiterSnapshot } from "@/lib/resilience/rate-limiter";
 import { CIRCUIT_LABELS, FAULT_LABELS } from "@/lib/ui/labels";
 
 const CIRCUIT_TONE: Record<
@@ -30,10 +32,13 @@ const CIRCUIT_TONE: Record<
 
 type Props = {
   state: ProviderState;
+  features: Features;
   now: number | null;
   onFault: (fault: FaultMode) => void;
   onTrip: () => void;
   onReset: () => void;
+  onExhaustQuota: () => void;
+  onExhaustServer: () => void;
 };
 
 const ms = (value: number | null) =>
@@ -43,14 +48,22 @@ const seconds = (until: number | null, now: number | null) =>
     ? null
     : Math.max(0, Math.ceil((until - now) / 1000));
 
-export function ProviderCard({ state, now, onFault, onTrip, onReset }: Props) {
+export function ProviderCard({
+  state,
+  features,
+  now,
+  onFault,
+  onTrip,
+  onReset,
+  onExhaustQuota,
+  onExhaustServer,
+}: Props) {
   const provider = PROVIDER_BY_ID[state.id];
   const selectId = useId();
-  const { circuit, quota, latency } = state;
+  const { circuit, quota, serverLimit, latency, counters } = state;
+  const breakerOn = features.circuitBreaker;
   const visual = CIRCUIT_TONE[circuit.state];
   const reopenIn = seconds(circuit.retryAt, now);
-  const quotaIn = seconds(quota.resetAt, now);
-  const quotaPct = (quota.used / Math.max(1, quota.limit)) * 100;
   const failPct =
     (circuit.consecutiveFailures / Math.max(1, circuit.failureThreshold)) * 100;
 
@@ -72,13 +85,20 @@ export function ProviderCard({ state, now, onFault, onTrip, onReset }: Props) {
             <Icon as={IconExternalLink} className="size-3" />
           </a>
         </div>
-        <Tag tone={visual.tone}>
-          <Icon as={visual.icon} className="size-3.5" />
-          {CIRCUIT_LABELS[circuit.state]}
-        </Tag>
+        {breakerOn ? (
+          <Tag tone={visual.tone}>
+            <Icon as={visual.icon} className="size-3.5" />
+            Circuito {CIRCUIT_LABELS[circuit.state].toLowerCase()}
+          </Tag>
+        ) : (
+          <Tag>
+            <Icon as={IconCircleOff} className="size-3.5" />
+            Breaker desligado
+          </Tag>
+        )}
       </header>
 
-      <div className="flex flex-col gap-1.5">
+      <div className={`flex flex-col gap-1.5 ${breakerOn ? "" : "opacity-40"}`}>
         <div className="flex justify-between text-xs text-muted">
           <span>Falhas seguidas</span>
           <span className="font-mono">
@@ -90,30 +110,34 @@ export function ProviderCard({ state, now, onFault, onTrip, onReset }: Props) {
           tone={circuit.state === "closed" ? "warn" : "bad"}
         />
         <p className="min-h-4 text-xs text-muted" aria-live="polite">
-          {circuit.state === "open" &&
+          {breakerOn &&
+            circuit.state === "open" &&
             reopenIn !== null &&
             `Sonda liberada em ${reopenIn} s`}
-          {circuit.state === "half_open" &&
+          {breakerOn &&
+            circuit.state === "half_open" &&
             (circuit.probeInFlight
               ? "Sonda em andamento…"
               : "Próxima chamada será a sonda")}
         </p>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex justify-between text-xs text-muted">
-          <span>Cota local (por minuto)</span>
-          <span className="font-mono">
-            {quota.used}/{quota.limit}
-          </span>
-        </div>
-        <Meter pct={quotaPct} tone={quota.remaining === 0 ? "bad" : "accent"} />
-        <p className="min-h-4 text-xs text-muted">
-          {quota.remaining === 0 &&
-            quotaIn !== null &&
-            `Libera 1 vaga em ${quotaIn} s`}
-        </p>
-      </div>
+      <LimitMeter
+        label="Cota local (nossa)"
+        limit={quota}
+        enabled={features.localQuota}
+        now={now}
+        actionLabel="Esgotar cota"
+        onAction={onExhaustQuota}
+      />
+      <LimitMeter
+        label="Limite do servidor (simulado)"
+        limit={serverLimit}
+        enabled={features.serverLimit}
+        now={now}
+        actionLabel="Esgotar limite"
+        onAction={onExhaustServer}
+      />
 
       <dl className="grid grid-cols-4 gap-2 rounded-lg bg-sunken p-2.5 text-center">
         <Stat label="última" value={ms(latency.last)} />
@@ -129,6 +153,29 @@ export function ProviderCard({ state, now, onFault, onTrip, onReset }: Props) {
         />
       </dl>
       <Sparkline id={state.id} samples={latency.samples} />
+
+      <dl className="grid grid-cols-4 gap-x-2 gap-y-2 text-center">
+        <Counter label="reais" value={counters.network} />
+        <Counter label="simuladas" value={counters.simulated} />
+        <Counter label="OK" value={counters.ok} tone="text-ok" />
+        <Counter label="falhas" value={counters.failed} tone="text-bad" />
+        <Counter label="não achou" value={counters.notFound} />
+        <Counter
+          label="bloq. circuito"
+          value={counters.blockedByCircuit}
+          tone="text-warn"
+        />
+        <Counter
+          label="bloq. cota"
+          value={counters.blockedByQuota}
+          tone="text-warn"
+        />
+        <Counter
+          label="429 servidor"
+          value={counters.serverRejected}
+          tone="text-bad"
+        />
+      </dl>
 
       <div className="flex flex-col gap-1.5">
         <label
@@ -156,7 +203,7 @@ export function ProviderCard({ state, now, onFault, onTrip, onReset }: Props) {
         <button
           type="button"
           onClick={onTrip}
-          disabled={circuit.state === "open"}
+          disabled={!breakerOn || circuit.state === "open"}
           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line px-2 py-1.5 text-sm hover:bg-sunken disabled:opacity-40"
         >
           <Icon as={IconPlugConnectedX} />
@@ -175,19 +222,49 @@ export function ProviderCard({ state, now, onFault, onTrip, onReset }: Props) {
   );
 }
 
-const METER_TONE: Record<"warn" | "bad" | "accent", string> = {
-  warn: "bg-warn",
-  bad: "bg-bad",
-  accent: "bg-accent",
-};
-
-function Meter({ pct, tone }: { pct: number; tone: keyof typeof METER_TONE }) {
+function LimitMeter({
+  label,
+  limit,
+  enabled,
+  now,
+  actionLabel,
+  onAction,
+}: {
+  label: string;
+  limit: RateLimiterSnapshot;
+  enabled: boolean;
+  now: number | null;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  const pct = (limit.used / Math.max(1, limit.limit)) * 100;
+  const freeIn = seconds(limit.resetAt, now);
   return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-sunken">
-      <div
-        className={`h-full rounded-full transition-all ${METER_TONE[tone]}`}
-        style={{ width: `${Math.min(100, pct)}%` }}
-      />
+    <div className={`flex flex-col gap-1.5 ${enabled ? "" : "opacity-40"}`}>
+      <div className="flex items-center justify-between gap-2 text-xs text-muted">
+        <span>{label}</span>
+        <span className="flex items-center gap-2">
+          <span className="font-mono" aria-live="polite">
+            {limit.used}/{limit.limit} por min
+          </span>
+          <button
+            type="button"
+            onClick={onAction}
+            disabled={!enabled || limit.remaining === 0}
+            className="rounded-md border border-line px-1.5 py-0.5 hover:border-bad hover:bg-bad-soft hover:text-bad disabled:opacity-40 disabled:hover:border-line disabled:hover:bg-transparent disabled:hover:text-muted"
+          >
+            {actionLabel}
+          </button>
+        </span>
+      </div>
+      <Meter pct={pct} tone={limit.remaining === 0 ? "bad" : "accent"} />
+      <p className="min-h-4 text-xs text-muted">
+        {!enabled
+          ? "Desligado"
+          : limit.remaining === 0
+            ? freeIn !== null && `Esgotado. Libera 1 vaga em ${freeIn} s`
+            : `${limit.remaining} restantes`}
+      </p>
     </div>
   );
 }
@@ -197,6 +274,27 @@ function Stat({ label, value }: { label: string; value: string }) {
     <div className="flex flex-col">
       <dt className="text-xs text-faint">{label}</dt>
       <dd className="font-mono text-sm">{value}</dd>
+    </div>
+  );
+}
+
+function Counter({
+  label,
+  value,
+  tone = "",
+}: {
+  label: string;
+  value: number;
+  tone?: string;
+}) {
+  return (
+    <div className="flex flex-col-reverse">
+      <dt className="text-xs leading-tight text-faint">{label}</dt>
+      <dd
+        className={`font-mono text-base font-semibold ${value > 0 ? tone : "text-faint"}`}
+      >
+        {value}
+      </dd>
     </div>
   );
 }

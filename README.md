@@ -11,7 +11,11 @@ Não há backend: as chamadas saem do navegador direto para as APIs, que liberam
 - **Circuit breaker** com três estados: fechado, aberto e meio-aberto. No meio-aberto passa uma única sonda.
 - **Falhas simuladas** por provedor: fora do ar, lento (estoura o timeout), erro 500, erro 429, resposta corrompida ou instável. A falha simulada nunca toca a rede.
 - **Estratégias de roteamento:** failover, round-robin, mais rápido (EWMA de latência), corrida (cancela os perdedores) e comparação.
-- **Cota local** por provedor, em janela deslizante, para não chegar ao 429.
+- **Liga/desliga de cada proteção:** circuit breaker, cota local, failover, timeout e limite do servidor simulado. Dá para comparar a mesma rajada com e sem proteção.
+- **Dois limites com contador:** a cota local (a nossa proteção) e o limite do servidor (simulado, devolve 429). Os dois têm botão para esgotar na hora.
+- **Console ao vivo:** cada requisição aparece como pendente, depois com status, latência, bytes e o corpo da resposta. Uma segunda aba mostra as decisões do circuito, da cota e do failover. Dá para filtrar por provedor, pausar a visualização e limpar.
+- **Tráfego automático:** rajada de 10 buscas, ou tráfego contínuo com recuo (backoff) quando tudo falha.
+- **Contadores por provedor e da sessão:** chamadas reais, simuladas, evitadas, 429, sucesso e latência média.
 - **Latência por provedor:** última, EWMA, p95, taxa de sucesso e sparkline.
 - **Parse visível:** a resposta bruta de cada API fica ao lado do contrato normalizado `Address`.
 - **Erros por código.** A pessoa usando o app vê uma frase do catálogo, e o time vê o código técnico.

@@ -1,4 +1,4 @@
-import type { AttemptOutcome, Strategy } from "@/lib/cep/client";
+import type { AttemptOutcome, Feature, Strategy } from "@/lib/cep/client";
 import type { FaultMode } from "@/lib/http/fetch-json";
 import type { CircuitState } from "@/lib/resilience/circuit-breaker";
 
@@ -60,4 +60,35 @@ export const CIRCUIT_LABELS: Record<CircuitState, string> = {
   closed: "Fechado",
   open: "Aberto",
   half_open: "Meio-aberto",
+};
+
+export const FEATURE_LABELS: Record<
+  Feature,
+  { name: string; on: string; off: string }
+> = {
+  circuitBreaker: {
+    name: "Circuit breaker",
+    on: "Depois de falhas seguidas, para de chamar o provedor e falha na hora.",
+    off: "Cada busca insiste no provedor quebrado e paga a falha de novo.",
+  },
+  localQuota: {
+    name: "Cota local",
+    on: "Conta nossas chamadas e pula o provedor antes de estourar o limite dele.",
+    off: "Chamamos sem contar: quem decide é o servidor, com 429.",
+  },
+  failover: {
+    name: "Failover",
+    on: "Se um provedor falha, tenta o próximo da lista.",
+    off: "A busca para no primeiro provedor; se ele falhar, o usuário vê erro.",
+  },
+  timeout: {
+    name: "Timeout",
+    on: "Desiste da chamada depois do tempo limite configurado.",
+    off: "Espera até o teto do navegador (30 s) num provedor lento.",
+  },
+  serverLimit: {
+    name: "Limite do servidor (simulado)",
+    on: "Cada API aceita N chamadas por minuto; acima disso devolve 429, sem tocar a rede.",
+    off: "As APIs aceitam tudo (os limites reais delas ainda existem).",
+  },
 };

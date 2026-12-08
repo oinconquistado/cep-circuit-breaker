@@ -1,9 +1,21 @@
 "use client";
 
-import { IconBolt, IconLoader2, IconSearch } from "@tabler/icons-react";
+import {
+  IconActivity,
+  IconBolt,
+  IconLoader2,
+  IconPlayerStop,
+  IconSearch,
+} from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { Icon } from "@/components/icon";
-import { STRATEGIES, type Strategy } from "@/lib/cep/client";
+import {
+  BURST_SIZE,
+  CONTINUOUS_MAX,
+  STRATEGIES,
+  type Strategy,
+  type TrafficState,
+} from "@/lib/cep/client";
 import { userMessage } from "@/lib/errors/catalog";
 import { STRATEGY_LABELS } from "@/lib/ui/labels";
 import { formatCep, parseCep } from "@/lib/validation/cep";
@@ -16,31 +28,34 @@ const SAMPLES = [
   { cep: "00000-000", hint: "não existe" },
 ];
 
-export const BURST_SIZE = 10;
-
 type Props = {
   pending: boolean;
-  bursting: boolean;
+  traffic: TrafficState;
   strategy: Strategy;
   onStrategy: (strategy: Strategy) => void;
   onLookup: (cep: string) => void;
   onBurst: (cep: string) => void;
+  onContinuous: (cep: string) => void;
+  onStop: () => void;
 };
 
 export function LookupForm({
   pending,
-  bursting,
+  traffic,
   strategy,
   onStrategy,
   onLookup,
   onBurst,
+  onContinuous,
+  onStop,
 }: Props) {
   const [value, setValue] = useState("01001-000");
   const [showError, setShowError] = useState(false);
   const inputId = useId();
   const errorId = useId();
   const cep = parseCep(value);
-  const busy = pending || bursting;
+  const running = traffic.mode !== "idle";
+  const busy = pending || running;
 
   const submit = (run: (cep: string) => void) => {
     if (!cep) {
@@ -80,32 +95,69 @@ export function LookupForm({
             placeholder="00000-000"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="submit"
             disabled={busy}
             className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-4 font-medium text-surface hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Icon
-              as={pending && !bursting ? IconLoader2 : IconSearch}
-              className={pending ? "animate-spin" : ""}
+              as={pending && !running ? IconLoader2 : IconSearch}
+              className={pending && !running ? "animate-spin" : ""}
             />
             Buscar
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => submit(onBurst)}
-            className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-4 font-medium hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Icon
-              as={bursting ? IconLoader2 : IconBolt}
-              className={bursting ? "animate-spin" : ""}
-            />
-            Rajada ×{BURST_SIZE}
-          </button>
+          {running ? (
+            <button
+              type="button"
+              onClick={onStop}
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-bad bg-bad-soft px-4 font-medium text-bad hover:opacity-90"
+            >
+              <Icon as={IconPlayerStop} />
+              Parar ({traffic.sent}/{traffic.max})
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => submit(onBurst)}
+                className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-4 font-medium hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Icon as={IconBolt} />
+                Rajada ×{BURST_SIZE}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => submit(onContinuous)}
+                className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-4 font-medium hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Icon as={IconActivity} />
+                Tráfego contínuo
+              </button>
+            </>
+          )}
         </div>
       </div>
+      {running && (
+        <p
+          className="-mt-2 flex items-center gap-2 text-sm text-accent"
+          aria-live="polite"
+        >
+          <Icon as={IconLoader2} className="animate-spin" />
+          {traffic.mode === "burst"
+            ? `Rajada: ${traffic.sent} de ${traffic.max} buscas`
+            : `Tráfego contínuo: ${traffic.sent} de ${traffic.max} buscas, uma a cada ${traffic.intervalMs / 1000} s${traffic.intervalMs > 1500 ? " (recuando após falha)" : ""}`}
+        </p>
+      )}
+      {!running && (
+        <p className="-mt-2 text-xs text-faint">
+          Rajada: {BURST_SIZE} buscas seguidas, sem pausa. Contínuo: até{" "}
+          {CONTINUOUS_MAX} buscas, uma a cada 1,5 s; o intervalo dobra quando
+          todos os provedores falham.
+        </p>
+      )}
       {showError && (
         <p id={errorId} className="-mt-2 text-sm text-bad">
           {userMessage("invalid_cep")}

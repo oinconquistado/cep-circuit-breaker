@@ -18,7 +18,7 @@ export function useCepClient() {
  * Relógio para contagens regressivas. Começa em null (servidor e primeira pintura iguais)
  * e só passa a valer depois de montar. Também avança o circuito open → half_open.
  */
-export function useNow(client: CepClient, intervalMs = 500) {
+export function useNow(client: CepClient, intervalMs = 250) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());

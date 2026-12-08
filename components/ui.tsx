@@ -75,3 +75,55 @@ export function ProviderDot({ id }: { id: ProviderId }) {
     />
   );
 }
+
+export function Switch({
+  checked,
+  onChange,
+  label,
+  describedBy,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+  describedBy?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      aria-describedby={describedBy}
+      onClick={() => onChange(!checked)}
+      className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-line transition-colors focus-visible:ring-2 focus-visible:ring-accent aria-checked:bg-ok"
+    >
+      <span
+        aria-hidden="true"
+        className={`inline-block size-5 rounded-full bg-surface shadow-sm transition-transform ${checked ? "translate-x-5.5" : "translate-x-0.5"}`}
+      />
+    </button>
+  );
+}
+
+export function Meter({
+  pct,
+  tone,
+}: {
+  pct: number;
+  tone: "warn" | "bad" | "accent" | "ok";
+}) {
+  const color = {
+    warn: "bg-warn",
+    bad: "bg-bad",
+    accent: "bg-accent",
+    ok: "bg-ok",
+  }[tone];
+  return (
+    <div className="h-1.5 overflow-hidden rounded-full bg-sunken">
+      <div
+        className={`h-full rounded-full transition-all ${color}`}
+        style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+      />
+    </div>
+  );
+}

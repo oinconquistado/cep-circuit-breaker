@@ -21,12 +21,14 @@
 Simulador de circuit breaker para o portfólio. Três APIs públicas de CEP (OpenCEP, ViaCEP, BrasilAPI v2) são consultadas **direto do navegador**, sem backend. Decisão de 2026-12-08: as três liberam CORS `*`, o que foi verificado com `curl -H Origin` em respostas 200 e 404.
 
 - **Frontend-only substitui as regras de leitura no servidor.** As seções "Data fetching" e "Error handling" abaixo falam de Route Handlers e Server Actions, que aqui não existem. A página (`app/page.tsx`) é de servidor e estática (`ensureStatic = "navigation"`, com `cacheComponents`). O simulador é a única ilha cliente (`components/simulator/`).
-- **Uma requisição só sai de um clique.** Não há carga inicial em `useEffect`. A rajada é sequencial e limitada a 10 chamadas (`BURST_SIZE`), porque as APIs são públicas e gratuitas.
+- **Uma requisição só sai de uma ação do usuário.** Não há carga inicial em `useEffect`. O tráfego automático mora no `CepClient` (`startTraffic`/`stopTraffic`), não em efeitos do React, e tem teto porque as APIs são públicas e gratuitas:
+  - Rajada: `BURST_SIZE` = 10 buscas sequenciais, sem pausa.
+  - Contínuo: até `CONTINUOUS_MAX` = 30 buscas, uma a cada 1,5 s. Quando uma busca falha inteira, o intervalo dobra até 12 s (backoff, conforme "Tarefas periódicas recuam").
 - **Toda chamada de rede passa por um único wrapper,** `lib/http/fetch-json.ts`.
   - Usa `cache: "no-store"`, porque o cache do navegador falsificaria a latência.
   - Não envia header customizado, o que evita o preflight de CORS.
   - Um timeout (`AbortSignal.timeout`) conta como falha. Um cancelamento feito pelo próprio app, na corrida, vira `aborted` e não conta.
-- **As falhas simuladas moram no wrapper e nunca tocam a rede.** "Lento" espera até o timeout disparar, qualquer que seja o timeout configurado. Os modos são `down`, `slow`, `http_500`, `rate_limited`, `malformed` e `flaky`. O log e a timeline marcam essas chamadas como "simulado".
+- **As falhas simuladas moram no wrapper e nunca tocam a rede.** "Lento" espera até o timeout disparar, qualquer que seja o timeout configurado (sem timeout, até o teto de 30 s). Os modos são `down`, `slow`, `http_500`, `rate_limited`, `malformed` e `flaky`. O log e a timeline marcam essas chamadas como "simulado".
 - **O núcleo não usa React e recebe o relógio injetado.**
   - Ele fica em `lib/resilience/` (circuit breaker, janela deslizante e latência) e em `lib/cep/client.ts` (o orquestrador). A UI assina o estado via `useSyncExternalStore`.
   - Nada no snapshot inicial pode ler o relógio, senão o prerender falha.
@@ -36,7 +38,19 @@ Simulador de circuit breaker para o portfólio. Três APIs públicas de CEP (Ope
   - Contam como falha: `timeout`, `unreachable`, `http_error` (5xx), `rate_limited` (429) e `malformed_response`.
   - Não contam: `not_found`, `aborted`, `circuit_open` e `quota_exhausted` (ver `ERROR_CATALOG[code].tripsBreaker`).
 - **"Não encontrado" não interrompe a busca.** As bases divergem: em 2026-12-08, `99999-999` não existia no ViaCEP, mas existia no OpenCEP e na BrasilAPI. Por isso o failover confirma no próximo provedor, e o resultado final só é `not_found` se nenhum provedor encontrar o CEP.
-- **A cota local é de 8 req/min por provedor** (padrão, ajustável). Ela pula o provedor antes de a API devolver 429.
+- **Dois limites por provedor, ambos em janela deslizante de 60 s.** Padrões de 2026-12-08: cota local 6/min e limite do servidor 8/min.
+  - A **cota local** é a nossa proteção: ela pula o provedor antes de chegar ao limite.
+  - O **limite do servidor** é simulado: acima dele, a chamada recebe um 429 sem tocar a rede.
+  - A cota local precisa ficar abaixo do limite do servidor. Assim, a rajada de 10 buscas com proteção nunca toma 429, e sem a cota local toma 2. Se mudar um dos padrões, mantenha essa relação.
+  - "Esgotar cota" e "Esgotar limite" (`SlidingWindowLimiter.fill`) ocupam a janela inteira sem fazer chamadas.
+- **Recursos liga/desliga** (`Features` em `lib/cep/client.ts`): `circuitBreaker`, `localQuota`, `failover`, `timeout` e `serverLimit`, todos ligados por padrão.
+  - Com o breaker desligado, as falhas não são contadas e o provedor quebrado continua recebendo chamadas. Ao religar, o breaker recomeça do zero.
+  - Com o failover desligado, a busca sequencial para no primeiro provedor, mesmo que ele falhe. Não afeta `race` nem `compare`.
+  - Com o timeout desligado, a chamada usa o teto de 30 s (`NO_TIMEOUT_CEILING_MS`).
+- **Console ao vivo.** Cada chamada vira uma `RequestEntry` que nasce `pending`, é trocada por `done` quando a resposta chega, ou nasce `blocked` quando o circuito ou a cota a evitam.
+  - A entrada guarda status, latência, bytes, um preview do corpo e as marcas "simulado", "rede real" e "sonda".
+  - As decisões ficam em `LogEvent`. A tela guarda as últimas 150 de cada tipo.
+  - Os contadores por provedor (`Counters`) somam chamadas reais, simuladas, OK, falhas, não encontrado, bloqueadas pelo circuito, bloqueadas pela cota e 429 do servidor.
 - **Estratégias:**
   - `failover`: segue uma ordem fixa de prioridade.
   - `round_robin`: alterna o primeiro provedor a cada busca.
@@ -190,7 +204,7 @@ O deploy é um passo explícito, feito a partir de `main`, nunca um efeito colat
 
 | Serviço | Para quê | Observação |
 |---|---|---|
-| Vercel | Hospedagem, previews e produção | Projeto `circuit-breaker-simulator`; produção em `https://cep-circuit-breaker.vercel.app` (domínio adicionado ao projeto; `circuit-breaker-simulator.vercel.app` é de terceiros). Deploy via CLI; sem variáveis de ambiente |
+| Vercel | Hospedagem, previews e produção | Projeto `circuit-breaker-simulator`; produção em `https://cep-circuit-breaker.vercel.app` (domínio adicionado ao projeto; `circuit-breaker-simulator.vercel.app` é de terceiros). O alias automático `circuit-breaker-simulator-three.vercel.app` foi removido em 2026-12-08 a pedido; confira depois de cada deploy se ele voltou. Deploy via CLI; sem variáveis de ambiente |
 | GitHub | Código (`oinconquistado/circuit-breaker-simulator`, público) | Sem Git integration da Vercel: push não publica |
 | OpenCEP | Provedor de CEP | `https://opencep.com/v1/{cep}`, CORS `*` |
 | ViaCEP | Provedor de CEP | `https://viacep.com.br/ws/{cep}/json/`, CORS `*` (exceto no 400) |
