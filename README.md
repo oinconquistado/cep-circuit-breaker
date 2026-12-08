@@ -1,0 +1,42 @@
+# Circuit Breaker de CEP
+
+Este simulador mostra, de forma interativa, como um app lida com serviços externos instáveis. Ele consulta três APIs públicas de CEP: [OpenCEP](https://opencep.com), [ViaCEP](https://viacep.com.br) e [BrasilAPI v2](https://brasilapi.com.br/docs#tag/CEP-V2).
+
+Não há backend: as chamadas saem do navegador direto para as APIs, que liberam CORS.
+
+## O que dá para ver
+
+- **Circuit breaker** com três estados: fechado, aberto e meio-aberto. No meio-aberto passa uma única sonda.
+- **Falhas simuladas** por provedor: fora do ar, lento (estoura o timeout), erro 500, erro 429, resposta corrompida ou instável. A falha simulada nunca toca a rede.
+- **Estratégias de roteamento:** failover, round-robin, mais rápido (EWMA de latência), corrida (cancela os perdedores) e comparação.
+- **Cota local** por provedor, em janela deslizante, para não chegar ao 429.
+- **Latência por provedor:** última, EWMA, p95, taxa de sucesso e sparkline.
+- **Parse visível:** a resposta bruta de cada API fica ao lado do contrato normalizado `Address`.
+- **Erros por código.** A pessoa usando o app vê uma frase do catálogo, e o time vê o código técnico.
+
+## Rodar localmente
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Verificar
+
+```bash
+pnpm verify   # biome ci + tsc + vitest + next build
+```
+
+## Estrutura
+
+| Caminho | O que é |
+|---|---|
+| `lib/resilience/` | Circuit breaker, rate limiter e latência. TypeScript puro, com o relógio injetado |
+| `lib/cep/providers.ts` | Um adaptador por API, cada um com o próprio jeito de dizer "não encontrado" |
+| `lib/cep/client.ts` | Orquestrador: aplica a estratégia, o circuito, a cota e o log |
+| `lib/http/fetch-json.ts` | Único ponto de saída para a rede: timeout, classificação do erro e simulação de falhas |
+| `lib/validation/cep.ts` | Schemas Zod das respostas brutas e do contrato `Address` |
+| `lib/errors/catalog.ts` | Códigos de erro e as frases para o usuário |
+| `components/simulator/` | A ilha cliente: a página em volta é estática |
+
+As decisões de arquitetura estão em [`AGENTS.md`](./AGENTS.md).
